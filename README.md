@@ -48,6 +48,17 @@ streamlit run app.py
 
 L'interface accepte une question par ligne et utilise le modèle BERT ou ML, avec un seuil réglable.
 
+## Déploiement sur Streamlit Community Cloud
+
+L'application est compatible avec Streamlit Community Cloud. Le point d'entrée est `app.py`, les dépendances sont déclarées dans `requirements.txt` et les modèles sont versionnés avec Git LFS, pris en charge par Community Cloud.
+
+1. Connectez GitHub à [Streamlit Community Cloud](https://share.streamlit.io/).
+2. Cliquez sur **Create app**, puis **Yup, I have an app**.
+3. Sélectionnez le dépôt `nicolasdemars/From_Poc-to-Prod`, la branche `main` et le fichier `app.py`.
+4. Cliquez sur **Deploy**. Aucun secret ni fichier de configuration supplémentaire n'est requis.
+
+Les nouveaux commits poussés sur `main` seront ensuite déployés automatiquement. Si le modèle BERT dépasse les ressources disponibles ou entraîne un redémarrage, choisissez **TF-IDF + Logistic Regression** dans l'application, qui est beaucoup plus léger.
+
 ## Déploiement Hugging Face Spaces
 
 Le `Dockerfile` expose Streamlit sur le port `7860`, attendu par un Space Docker.
