@@ -7,8 +7,6 @@ from pathlib import Path
 from typing import Literal
 
 import joblib
-import torch
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 MODELS_DIR = ROOT_DIR / "models"
@@ -37,6 +35,8 @@ class TagPredictor:
         if self._bert_model is None:
             if not DL_DIR.exists():
                 raise FileNotFoundError(f"Checkpoint BERT introuvable : {DL_DIR}")
+            from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
             self._tokenizer = AutoTokenizer.from_pretrained(DL_DIR)
             self._bert_model = AutoModelForSequenceClassification.from_pretrained(DL_DIR)
             self._bert_model.eval()
@@ -63,6 +63,8 @@ class TagPredictor:
             assert self._tokenizer is not None and self._bert_model is not None and self._bert_mlb is not None
             label_binarizer = self._bert_mlb
             decision_threshold = threshold if threshold is not None else 0.45
+            import torch
+
             inputs = self._tokenizer(
                 titles, padding=True, truncation=True, max_length=64, return_tensors="pt"
             )

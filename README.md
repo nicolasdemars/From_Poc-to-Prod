@@ -24,7 +24,7 @@ Les poids et artefacts d'inférence sont versionnés dans `models/` :
 
 ## API FastAPI
 
-Lancer l'API locale :
+Lancer l'API dans un terminal :
 
 ```bash
 uvicorn api:app --reload
@@ -42,22 +42,31 @@ Exemple :
 
 ## Interface Web Streamlit
 
+L'interface appelle l'API FastAPI (`/health`, `/predict` et `/predict/batch`). En local, elle utilise par défaut `http://127.0.0.1:8000`.
+
+Lancer l'interface dans un deuxième terminal, en laissant l'API démarrée dans le premier :
+
 ```bash
 streamlit run app.py
 ```
 
-L'interface accepte une question par ligne et utilise le modèle BERT ou ML, avec un seuil réglable.
+L'interface permet de vérifier la connexion à l'API, de prédire les tags d'une question ou d'un lot de 128 questions maximum, et de choisir le modèle et son seuil.
 
 ## Déploiement sur Streamlit Community Cloud
 
-L'application est compatible avec Streamlit Community Cloud. Le point d'entrée est `app.py`, les dépendances sont déclarées dans `requirements.txt` et les modèles sont versionnés avec Git LFS, pris en charge par Community Cloud.
+L'interface Streamlit est déployée sur Community Cloud et l'API FastAPI sur Render. Le point d'entrée Streamlit est `app.py`, les dépendances sont déclarées dans `requirements.txt` et les modèles sont versionnés avec Git LFS, pris en charge par Community Cloud.
 
 1. Connectez GitHub à [Streamlit Community Cloud](https://share.streamlit.io/).
 2. Cliquez sur **Create app**, puis **Yup, I have an app**.
 3. Sélectionnez le dépôt `nicolasdemars/From_Poc-to-Prod`, la branche `main` et le fichier `app.py`.
-4. Cliquez sur **Deploy**. Aucun secret ni fichier de configuration supplémentaire n'est requis.
+4. Cliquez sur **Deploy**.
+5. Après avoir déployé l'API sur Render, ouvrez les paramètres de l'application Streamlit et ajoutez ce secret, en remplaçant l'URL par celle du service API Render :
 
-Les nouveaux commits poussés sur `main` seront ensuite déployés automatiquement. Si le modèle BERT dépasse les ressources disponibles ou entraîne un redémarrage, choisissez **TF-IDF + Logistic Regression** dans l'application, qui est beaucoup plus léger.
+   ```toml
+   API_BASE_URL = "https://<url-du-service-api>.onrender.com"
+   ```
+
+Les nouveaux commits poussés sur `main` seront ensuite déployés automatiquement. Si le modèle BERT dépasse les ressources disponibles sur Render, choisissez **TF-IDF + Logistic Regression**, qui est beaucoup plus léger.
 
 ## Déploiement Hugging Face Spaces
 
@@ -72,11 +81,8 @@ Pour déployer, créez un Space de type **Docker**, poussez ce dépôt sur GitHu
 
 ## Déploiement sur Render
 
-Le fichier `render.yaml` configure un service web Docker pour l'interface Streamlit.
+Le fichier `render.yaml` configure le service web FastAPI. Le `Dockerfile.api` démarre Uvicorn sur le port fourni par Render et expose le contrôle de santé `/health`.
 
-1. Poussez les changements sur la branche GitHub à déployer.
-2. Dans Render, choisissez **New + > Blueprint** et connectez ce dépôt.
-3. Vérifiez le service `stackoverflow-tag-predictor`, puis choisissez **Apply**.
-4. Render construit l'image et fournit l'URL publique du service.
+Pour le Blueprint Render déjà créé, synchronisez les changements du dépôt et attendez la fin du déploiement. L'URL du service Render est l'URL de base à configurer comme secret `API_BASE_URL` dans Streamlit Community Cloud.
 
-Le service utilise le port fourni par Render et conserve le port `7860` par défaut pour Hugging Face Spaces. Le modèle BERT pèse environ 438 Mo ; sur l'offre gratuite, privilégiez le modèle **TF-IDF + Logistic Regression** dans l'interface, car BERT peut dépasser la mémoire disponible. Une offre avec davantage de mémoire peut être nécessaire pour BERT.
+Le `Dockerfile` principal reste destiné à l'interface Streamlit sur Hugging Face Spaces, avec le port `7860` par défaut. Le modèle BERT pèse environ 438 Mo ; sur l'offre gratuite Render, privilégiez **TF-IDF + Logistic Regression**, car BERT peut dépasser la mémoire disponible. Une offre avec davantage de mémoire peut être nécessaire pour BERT.

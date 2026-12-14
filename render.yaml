@@ -3,6 +3,6 @@ services:
     name: stackoverflow-tag-predictor
     runtime: docker
     plan: free
-    dockerfilePath: ./Dockerfile
+    dockerfilePath: ./Dockerfile.api
     dockerContext: .
-    healthCheckPath: /_stcore/health
+    healthCheckPath: /health
