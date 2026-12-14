@@ -43,7 +43,8 @@ def create_project_zip():
                 for file in files:
                     filepath = os.path.join(root, file)
                     zipf.write(filepath)
-        for root_file in ["requirements.txt", "README.md"]:
+        # Inclure les éléments nécessaires à l'API, l'interface et au déploiement.
+        for root_file in ["requirements.txt", "README.md", "api.py", "app.py", "Dockerfile", ".dockerignore"]:
             if os.path.exists(root_file):
                 zipf.write(root_file)
     print(f"\nArchive ZIP générée avec succès : {ZIP_FILENAME}")
